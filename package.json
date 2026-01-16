@@ -1,0 +1,13 @@
+{
+  "name": "aieventy-scraper",
+  "version": "1.0.0",
+  "description": "Scraper pro aieventy.cz",
+  "main": "scrape.js",
+  "scripts": {
+    "scrape": "node scrape.js",
+    "test": "node scrape.js --test"
+  },
+  "dependencies": {
+    "puppeteer": "^21.6.1"
+  }
+}

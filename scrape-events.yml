@@ -1,0 +1,45 @@
+name: Scrape AI Events
+
+on:
+  schedule:
+    # Běží každé pondělí v 6:00 UTC (7:00 CET / 8:00 CEST)
+    - cron: '0 6 * * 1'
+  workflow_dispatch: # Umožní ruční spuštění
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install dependencies
+        run: |
+          cd scraper
+          npm install
+
+      - name: Run scraper
+        run: |
+          cd scraper
+          node scrape.js
+
+      - name: Commit updated events
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add data/events.json
+          git diff --staged --quiet || git commit -m "Update events $(date +'%Y-%m-%d')"
+          git push
+
+      - name: Trigger n8n webhook
+        if: success()
+        run: |
+          curl -X POST "${{ secrets.N8N_WEBHOOK_URL }}" \
+            -H "Content-Type: application/json" \
+            -d '{"trigger": "events_updated", "timestamp": "'$(date -u +"%Y-%m-%dT%H:%M:%SZ")'"}'

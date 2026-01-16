@@ -1,0 +1,159 @@
+{
+  "name": "AI Eventy - Týdenní newsletter",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8,
+              "triggerAtDay": 1
+            }
+          ]
+        }
+      },
+      "id": "schedule-trigger",
+      "name": "Každé pondělí 8:00",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [0, 0]
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "aieventy-trigger",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook (z GitHub Actions)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [0, 200]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://raw.githubusercontent.com/VAS_GITHUB_USERNAME/aieventy-scraper/main/data/events.json",
+        "options": {}
+      },
+      "id": "fetch-events",
+      "name": "Načti eventy z GitHub",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [250, 100]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Vezmeme prvních 6 nadcházejících eventů\nconst data = $input.first().json;\nconst today = new Date();\ntoday.setHours(0, 0, 0, 0);\n\n// Filtrujeme pouze budoucí eventy a bereme prvních 6\nconst upcomingEvents = data.events\n  .filter(event => {\n    const eventDate = new Date(event.date);\n    return eventDate >= today;\n  })\n  .slice(0, 6);\n\n// Formátujeme datum do českého formátu\nconst formatDate = (dateStr) => {\n  const date = new Date(dateStr);\n  const options = { day: 'numeric', month: 'long', year: 'numeric' };\n  return date.toLocaleDateString('cs-CZ', options);\n};\n\n// Připravíme HTML pro email\nlet eventsHtml = '';\nupcomingEvents.forEach(event => {\n  eventsHtml += `\n    <tr>\n      <td style=\"padding: 20px; border-bottom: 1px solid #eee;\">\n        <table width=\"100%\" cellpadding=\"0\" cellspacing=\"0\">\n          <tr>\n            <td width=\"120\" style=\"vertical-align: top;\">\n              ${event.image ? `<img src=\"${event.image}\" width=\"100\" style=\"border-radius: 8px;\">` : ''}\n            </td>\n            <td style=\"padding-left: 15px; vertical-align: top;\">\n              <h3 style=\"margin: 0 0 8px 0; color: #333;\">\n                <a href=\"${event.url}\" style=\"color: #2563eb; text-decoration: none;\">${event.title}</a>\n              </h3>\n              <p style=\"margin: 0 0 5px 0; color: #666; font-size: 14px;\">\n                📅 ${formatDate(event.date)}\n                ${event.location ? ` &nbsp;|&nbsp; 📍 ${event.location}` : ''}\n                ${event.price ? ` &nbsp;|&nbsp; 💰 ${event.price}` : ''}\n              </p>\n              <p style=\"margin: 0; color: #555; font-size: 14px;\">${event.description}</p>\n            </td>\n          </tr>\n        </table>\n      </td>\n    </tr>\n  `;\n});\n\nreturn [{\n  json: {\n    eventsCount: upcomingEvents.length,\n    events: upcomingEvents,\n    eventsHtml: eventsHtml,\n    scrapedAt: data.scraped_at,\n    totalAvailable: data.total_events\n  }\n}];"
+      },
+      "id": "process-events",
+      "name": "Zpracuj eventy (6 nejbližších)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 100]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api2.ecomailapp.cz/campaigns",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"name\": \"AI Eventy - Týdenní přehled {{ $now.format('d.M.yyyy') }}\",\n  \"subject\": \"🤖 {{ $json.eventsCount }} AI akcí, které byste neměli minout\",\n  \"from_name\": \"AI Eventy\",\n  \"from_email\": \"newsletter@aieventy.cz\",\n  \"reply_to\": \"info@aieventy.cz\",\n  \"html_body\": \"<!DOCTYPE html><html><head><meta charset='utf-8'></head><body style='font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;'><table width='100%' cellpadding='0' cellspacing='0'><tr><td style='text-align: center; padding: 30px 0;'><h1 style='color: #1e40af; margin: 0;'>🤖 AI Eventy</h1><p style='color: #666; margin: 10px 0 0 0;'>Týdenní přehled nadcházejících akcí</p></td></tr><tr><td><table width='100%' cellpadding='0' cellspacing='0' style='background: #fff; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);'>{{ $json.eventsHtml }}</table></td></tr><tr><td style='text-align: center; padding: 30px 0;'><a href='https://aieventy.cz/' style='display: inline-block; background: #2563eb; color: white; padding: 14px 28px; border-radius: 8px; text-decoration: none; font-weight: bold;'>Zobrazit všechny akce →</a></td></tr><tr><td style='text-align: center; padding: 20px 0; border-top: 1px solid #eee;'><p style='color: #999; font-size: 12px; margin: 0;'>Tento email jste obdrželi, protože jste přihlášeni k odběru newsletteru AI Eventy.<br><a href='{{unsubscribe_url}}' style='color: #999;'>Odhlásit se</a></p></td></tr></table></body></html>\",\n  \"list_id\": 1\n}",
+        "options": {}
+      },
+      "id": "create-campaign",
+      "name": "Vytvoř kampaň v Ecomailu",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [750, 100],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ECOMAIL_CREDENTIALS_ID",
+          "name": "Ecomail API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api2.ecomailapp.cz/campaigns/{{ $json.id }}/send",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "send-campaign",
+      "name": "Odešli kampaň",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1000, 100],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ECOMAIL_CREDENTIALS_ID",
+          "name": "Ecomail API"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Každé pondělí 8:00": {
+      "main": [
+        [
+          {
+            "node": "Načti eventy z GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook (z GitHub Actions)": {
+      "main": [
+        [
+          {
+            "node": "Načti eventy z GitHub",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Načti eventy z GitHub": {
+      "main": [
+        [
+          {
+            "node": "Zpracuj eventy (6 nejbližších)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Zpracuj eventy (6 nejbližších)": {
+      "main": [
+        [
+          {
+            "node": "Vytvoř kampaň v Ecomailu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vytvoř kampaň v Ecomailu": {
+      "main": [
+        [
+          {
+            "node": "Odešli kampaň",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

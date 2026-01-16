@@ -1,0 +1,87 @@
+{
+  "scraped_at": "2025-01-16T10:00:00.000Z",
+  "source_url": "https://aieventy.cz/",
+  "total_events": 8,
+  "events": [
+    {
+      "id": 1,
+      "title": "AI Meetup Praha",
+      "date": "2025-01-22",
+      "description": "Setkání AI nadšenců v Praze. Přednášky o nejnovějších trendech v umělé inteligenci.",
+      "url": "https://aieventy.cz/event/ai-meetup-praha",
+      "image": "https://aieventy.cz/images/meetup.jpg",
+      "location": "Praha, Hub Hall",
+      "price": "Zdarma"
+    },
+    {
+      "id": 2,
+      "title": "Workshop: ChatGPT pro firmy",
+      "date": "2025-01-28",
+      "description": "Praktický workshop zaměřený na využití ChatGPT v podnikovém prostředí.",
+      "url": "https://aieventy.cz/event/chatgpt-workshop",
+      "image": "https://aieventy.cz/images/workshop.jpg",
+      "location": "Brno, Impact Hub",
+      "price": "990 Kč"
+    },
+    {
+      "id": 3,
+      "title": "AI Conference 2025",
+      "date": "2025-02-05",
+      "description": "Největší česká konference o umělé inteligenci. Více než 20 řečníků z celého světa.",
+      "url": "https://aieventy.cz/event/ai-conference-2025",
+      "image": "https://aieventy.cz/images/conference.jpg",
+      "location": "Praha, O2 Universum",
+      "price": "2490 Kč"
+    },
+    {
+      "id": 4,
+      "title": "Hackathon: AI for Good",
+      "date": "2025-02-15",
+      "description": "48hodinový hackathon zaměřený na řešení společenských problémů pomocí AI.",
+      "url": "https://aieventy.cz/event/ai-hackathon",
+      "image": "https://aieventy.cz/images/hackathon.jpg",
+      "location": "Ostrava, VŠB-TUO",
+      "price": "Zdarma"
+    },
+    {
+      "id": 5,
+      "title": "Webinář: Generativní AI v marketingu",
+      "date": "2025-02-20",
+      "description": "Online webinář o využití AI nástrojů pro tvorbu marketingového obsahu.",
+      "url": "https://aieventy.cz/event/ai-marketing-webinar",
+      "image": "https://aieventy.cz/images/webinar.jpg",
+      "location": "Online",
+      "price": "490 Kč"
+    },
+    {
+      "id": 6,
+      "title": "AI & Law Symposium",
+      "date": "2025-03-01",
+      "description": "Sympozium o právních aspektech umělé inteligence a regulaci EU AI Act.",
+      "url": "https://aieventy.cz/event/ai-law-symposium",
+      "image": "https://aieventy.cz/images/symposium.jpg",
+      "location": "Praha, Právnická fakulta UK",
+      "price": "1500 Kč"
+    },
+    {
+      "id": 7,
+      "title": "Machine Learning Bootcamp",
+      "date": "2025-03-10",
+      "description": "Intenzivní týdenní bootcamp pro začátečníky v machine learningu.",
+      "url": "https://aieventy.cz/event/ml-bootcamp",
+      "image": "https://aieventy.cz/images/bootcamp.jpg",
+      "location": "Praha, Czechitas",
+      "price": "15000 Kč"
+    },
+    {
+      "id": 8,
+      "title": "AI Startup Demo Day",
+      "date": "2025-03-25",
+      "description": "Prezentace nejzajímavějších českých AI startupů před investory.",
+      "url": "https://aieventy.cz/event/ai-demo-day",
+      "image": "https://aieventy.cz/images/demoday.jpg",
+      "location": "Praha, JIC",
+      "price": "Zdarma"
+    }
+  ]
+}
